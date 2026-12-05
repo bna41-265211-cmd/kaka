@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#fee500">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="kakao 모바일">
+  <meta name="description" content="kakao — 모바일 메신저 클라이언트">
+  <title>kakao 모바일 · 대화가 켜지는 순간</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- 로그인 / 회원가입 화면 -->
+  <main id="auth" class="auth">
+    <section class="auth-card" aria-label="kakao 모바일 로그인">
+      <div class="brand">
+        <div class="brand-badge">kakao</div>
+        <p class="brand-sub">모바일 메신저</p>
+      </div>
+
+      <form id="auth-form" class="auth-form">
+        <h1 id="auth-title" class="sr-only">로그인</h1>
+        <label class="field">
+          <span class="sr-only">아이디 또는 이메일</span>
+          <input id="handle" name="username" type="text" autocomplete="username" minlength="3" maxlength="100" required placeholder="아이디 또는 이메일">
+        </label>
+        <label id="name-label" class="field" hidden>
+          <span class="sr-only">이름</span>
+          <input id="name" name="name" type="text" autocomplete="nickname" maxlength="30" placeholder="친구에게 보여줄 이름">
+        </label>
+        <label class="field">
+          <span class="sr-only">비밀번호</span>
+          <input id="password" name="password" type="password" autocomplete="current-password" minlength="4" maxlength="128" required placeholder="비밀번호 (4자 이상)">
+        </label>
+        <label class="check-row">
+          <input id="remember" type="checkbox" checked>
+          <span>자동 로그인 유지</span>
+        </label>
+        <p id="auth-error" class="error-text" role="alert"></p>
+        <button id="auth-submit" type="submit" class="primary-btn" disabled>로그인</button>
+      </form>
+
+      <div class="divider"><span>또는</span></div>
+      <button id="switch-auth" type="button" class="secondary-btn">새 계정 만들기</button>
+      <p class="help-text">아이디 3~24자 또는 이메일 · 비밀번호 4자 이상</p>
+    </section>
+  </main>
+
+  <!-- 모바일 대화 워크스페이스 -->
+  <main id="workspace" class="workspace" hidden>
+    <header class="top-bar">
+      <div class="top-left">
+        <span id="my-avatar" class="avatar">K</span>
+        <div>
+          <div id="my-name" class="my-name">사용자님</div>
+          <div id="connection" class="conn-status">연결 중...</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="new-room-btn" type="button" class="icon-btn accent" title="새 대화">＋</button>
+        <button id="logout-btn" type="button" class="icon-btn" title="로그아웃">⏻</button>
+      </div>
+    </header>
+
+    <div class="search-wrap">
+      <input id="room-filter" type="search" placeholder="대화방 검색" aria-label="대화방 검색">
+    </div>
+
+    <section id="rooms-view" class="rooms-view">
+      <div class="section-head">
+        <span>대화 목록</span>
+        <span id="room-count">0</span>
+      </div>
+      <div id="rooms" class="room-list"></div>
+    </section>
+
+    <section id="chat-view" class="chat-view" hidden>
+      <header class="chat-header">
+        <button id="back-to-rooms" type="button" class="icon-btn" aria-label="뒤로">‹</button>
+        <div class="chat-title-wrap">
+          <div id="room-title" class="chat-title">대화방</div>
+          <div id="room-meta" class="chat-meta">불러오는 중</div>
+        </div>
+        <button id="show-members" type="button" class="mini-btn">참여자</button>
+      </header>
+
+      <div id="timeline" class="timeline">
+        <button id="older-btn" type="button" class="older-btn" hidden>이전 메시지 보기</button>
+        <div id="messages" class="messages"></div>
+      </div>
+
+      <form id="send-form" class="composer">
+        <textarea id="message" rows="1" maxlength="4000" placeholder="메시지를 입력하세요"></textarea>
+        <button id="send-btn" type="submit" class="send-btn" disabled>전송</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- 새 대화 모달 -->
+  <dialog id="people-dialog" class="sheet-dialog">
+    <form method="dialog" class="sheet-head">
+      <h2>친구와 대화하기</h2>
+      <button type="submit" class="icon-btn" aria-label="닫기">×</button>
+    </form>
+    <div class="sheet-body">
+      <input id="user-search" type="search" placeholder="아이디 검색 (3자 이상)" aria-label="아이디 검색">
+      <div id="selected" class="selected-chips"></div>
+      <div id="people" class="people-list"></div>
+      <form id="create-form" class="create-room-form">
+        <input id="new-title" type="text" maxlength="60" placeholder="대화방 이름 (예: 주말 모임)" required>
+        <label class="check-row">
+          <input id="group-mode" type="checkbox">
+          <span>두 명이어도 단체방으로 만들기</span>
+        </label>
+        <button id="create-room-btn" type="submit" class="primary-btn" disabled>대화 시작</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- 참여자 모달 -->
+  <dialog id="members-dialog" class="sheet-dialog">
+    <form method="dialog" class="sheet-head">
+      <h2>함께하는 사람들</h2>
+      <button type="submit" class="icon-btn" aria-label="닫기">×</button>
+    </form>
+    <div id="member-list" class="sheet-body people-list"></div>
+  </dialog>
+</body>
+</html>
